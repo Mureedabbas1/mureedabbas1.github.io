@@ -147,7 +147,7 @@ function completedRoutesPage(){
 function completedRouteDetail(id){
  const r=closedRouteRows.find(x=>x.id===id);if(!r)return '<section class="panel"><button class="btn alt" id="backCompletedRoutes">← Back</button><p class="empty">Route not found.</p></section>';
  const s=summary.find(x=>x.route_id===id)||{},cl=routeClosings.find(x=>x.route_id===id)||{};
- const routeLoads=loads.filter(x=>x.route_id===id),routeSales=sales.filter(x=>x.route_id===id),routeExpenses=expenses.filter(x=>x.route_id===id),returns=routeReturns.filter(x=>x.route_id===id);
+ const routeLoads=loads.filter(x=>x.route_id===id),routeSales=sales.filter(x=>x.route_id===id),routeExpenses=expenses.filter(x=>x.route_id===id),returns=historyReturns.filter(x=>x.route_id===id);
  const stock=routeStockRows(id);
  const totalLoaded=stock.reduce((n,x)=>n+x.loaded,0),totalSold=stock.reduce((n,x)=>n+x.sold,0),totalReturned=stock.reduce((n,x)=>n+x.returned,0);
  return '<section class="panel"><div class="toolbar"><div><button class="btn alt" id="backCompletedRoutes">← Back to All Routes</button><h2 style="margin-top:14px">Route Details</h2><div class="small">'+(r.status==='open'?'Route abhi OPEN hai (profit abhi tak ka hisab hai)':'Closed on '+esc((r.closed_at||r.end_date||'').toString().slice(0,10)))+'</div></div><span class="tag">'+(r.status==='open'?'OPEN':'CLOSED')+'</span></div>'+
@@ -244,7 +244,7 @@ const marcoOriginalBindPage = bindPage;
 const marcoOriginalStockPage = stockPage;
 stockPage = function(){
  const base=marcoOriginalStockPage();
- const pending=(routeReturns||[]).filter(x=>!x.carried_to_route_id&&Number(x.quantity)>0);
+ const pending=(historyReturns||[]).filter(x=>!x.carried_to_route_id&&Number(x.quantity)>0);
  const grouped=products.map(p=>({p,qty:pending.filter(x=>x.product_id===p.id||(!x.product_id&&String(x.product_name||'').toLowerCase()===String(p.name||'').toLowerCase())).reduce((n,x)=>n+Number(x.quantity||0),0)})).filter(x=>x.qty>0);
  const table=grouped.length?'<div class="tablewrap"><table><thead><tr><th>Ice Cream Item</th><th>Container Quantity</th><th>Factory Rate</th><th>Stock Value</th></tr></thead><tbody>'+grouped.map(x=>'<tr><td><strong>'+esc(x.p.name)+'</strong></td><td>'+x.qty+'</td><td>'+fmt(x.p.factory_rate||0)+'</td><td>'+fmt(x.qty*Number(x.p.factory_rate||0))+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">Container is currently empty. Returned stock from a completed route will appear here.</p>';
  return base+'<section class="panel"><h2>Container Stock · Available for Next Route</h2>'+table+'</section>';
@@ -253,7 +253,7 @@ stockPage = function(){
 
 dashboard = function(){
  const base=marcoOriginalDashboard();
- const pending=(routeReturns||[]).filter(x=>!x.carried_to_route_id).reduce((n,x)=>n+Number(x.quantity||0),0);
+ const pending=(historyReturns||[]).filter(x=>!x.carried_to_route_id).reduce((n,x)=>n+Number(x.quantity||0),0);
  return base + '<section class="panel"><h2>Container Stock</h2><div class="stat"><small>Available for next route</small><strong>'+pending+' units / packs</strong></div><p class="small">Stock returned from the previous route is kept here and automatically added when you start the next route.</p></section>';
 };
 routePage = function(){
