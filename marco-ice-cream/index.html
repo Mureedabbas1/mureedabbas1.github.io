@@ -155,36 +155,7 @@ function printSaleInvoice(saleId){
  <div class="meta"><div><span class="label">Bill To:</span> ${esc(dealer.name||'Walk-in Customer')}</div><div><span class="label">Invoice No:</span> ${invoice}</div><div><span class="label">Phone:</span> ${esc(dealer.phone||'—')}</div><div><span class="label">Date:</span> ${esc((s.sold_at||s.created_at||new Date().toISOString()).slice(0,10))}</div><div><span class="label">Area / City:</span> ${esc(dealer.city||'—')}</div><div><span class="label">Payment:</span> ${esc(String(s.payment_type||'credit').toUpperCase())}</div></div>
  <table class="items"><thead><tr><th>S.No.</th><th>Product Name</th><th>Pack / Qty</th><th>Order Qty</th><th>Rate (PKR)</th><th>Amount (PKR)</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="totals"><div>Total Quantity: <b>${qty}</b></div><div class="total">Net Payable: ${fmt(total)}</div></div><div class="foot">Thank You For Your Business!<br><small>MARCO ICE CREAM FACTORY</small></div><p class="noprint" style="text-align:center"><button onclick="window.print()">Print / Save PDF</button></p></div>
-<script>
-(()=>{
- const app=document.getElementById('app'),shell=app?.querySelector('.shell');
- if(!app||!shell)return;
- const install=document.createElement('button');
- install.id='installApp';install.className='btn alt';install.type='button';install.textContent='＋ Install';
- install.style.display='none';shell.querySelector('.top .actions')?.prepend(install);
- const mobile=document.createElement('nav');mobile.id='mobileAppNav';mobile.setAttribute('aria-label','App navigation');
- mobile.innerHTML=[['dashboard','⌂','Home'],['route','➤','Route'],['sales','▤','Sales'],['stock','▣','Stock'],['more','•••','More']]
- .map(([t,i,n])=>'<button type="button" data-mobile-tab="'+t+'"><span class="navIcon">'+i+'</span><span>'+n+'</span></button>').join('');
- app.appendChild(mobile);
- let deferredInstall=null;
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- const refreshInstall=()=>{install.style.display=(!standalone()&&(deferredInstall||/iPhone|iPad|iPod/i.test(navigator.userAgent)))?'inline-flex':'none'};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});
- addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
- install.addEventListener('click',async()=>{
-  if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}
-  else alert('iPhone par Safari mein Share button dabayein, phir “Add to Home Screen” select karein.');
- });
- const update=()=>mobile.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===tab||(b.dataset.mobileTab==='more'&&tab==='more')));
- const more=()=>{tab='more';nav();update();const items=[['dealers','Dealers','👥'],['completed','Route History','🗓'],['expenses','Expenses','💸'],['payments','Payments','↔'],['reports','Reports','📊']];
- $('#content').innerHTML='<section class="panel"><h2>More Features</h2><div class="grid">'+items.map(([t,n,i])=>'<button class="btn alt" style="min-height:76px" data-more-tab="'+t+'"><span style="font-size:22px">'+i+'</span><br>'+n+'</button>').join('')+'</div></section>';};
- mobile.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-tab]');if(!b)return;const t=b.dataset.mobileTab;if(t==='more'){more();return;}tab=t;render();update();});
- $('#content').addEventListener('click',e=>{const b=e.target.closest('[data-more-tab]');if(!b)return;tab=b.dataset.moreTab;selectedClosedRouteId=null;render();update();});
- const oldRender=window.render;if(typeof oldRender==='function')window.render=function(){oldRender();update();};
- const oldBoot=window.boot;if(typeof oldBoot==='function')window.boot=async function(){await oldBoot();update();};
- refreshInstall();update();
-})();
-</script>
+
 </body></html>`);
  w.document.close();w.focus();
 }
@@ -473,4 +444,34 @@ closeRoute = async function(){
 };
 </script>
 
+<script>
+(()=>{
+ const app=document.getElementById('app'),shell=app?.querySelector('.shell');
+ if(!app||!shell)return;
+ const install=document.createElement('button');
+ install.id='installApp';install.className='btn alt';install.type='button';install.textContent='＋ Install';
+ install.style.display='none';shell.querySelector('.top .actions')?.prepend(install);
+ const mobile=document.createElement('nav');mobile.id='mobileAppNav';mobile.setAttribute('aria-label','App navigation');
+ mobile.innerHTML=[['dashboard','⌂','Home'],['route','➤','Route'],['sales','▤','Sales'],['stock','▣','Stock'],['more','•••','More']]
+ .map(([t,i,n])=>'<button type="button" data-mobile-tab="'+t+'"><span class="navIcon">'+i+'</span><span>'+n+'</span></button>').join('');
+ app.appendChild(mobile);
+ let deferredInstall=null;
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const refreshInstall=()=>{install.style.display=(!standalone()&&(deferredInstall||/iPhone|iPad|iPod/i.test(navigator.userAgent)))?'inline-flex':'none'};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});
+ addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
+ install.addEventListener('click',async()=>{
+  if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}
+  else alert('iPhone par Safari mein Share button dabayein, phir “Add to Home Screen” select karein.');
+ });
+ const update=()=>mobile.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===tab||(b.dataset.mobileTab==='more'&&tab==='more')));
+ const more=()=>{tab='more';nav();update();const items=[['dealers','Dealers','👥'],['completed','Route History','🗓'],['expenses','Expenses','💸'],['payments','Payments','↔'],['reports','Reports','📊']];
+ $('#content').innerHTML='<section class="panel"><h2>More Features</h2><div class="grid">'+items.map(([t,n,i])=>'<button class="btn alt" style="min-height:76px" data-more-tab="'+t+'"><span style="font-size:22px">'+i+'</span><br>'+n+'</button>').join('')+'</div></section>';};
+ mobile.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-tab]');if(!b)return;const t=b.dataset.mobileTab;if(t==='more'){more();return;}tab=t;render();update();});
+ $('#content').addEventListener('click',e=>{const b=e.target.closest('[data-more-tab]');if(!b)return;tab=b.dataset.moreTab;selectedClosedRouteId=null;render();update();});
+ const oldRender=window.render;if(typeof oldRender==='function')window.render=function(){oldRender();update();};
+ const oldBoot=window.boot;if(typeof oldBoot==='function')window.boot=async function(){await oldBoot();update();};
+ refreshInstall();update();
+})();
+</script>
 </body></html>
