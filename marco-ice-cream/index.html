@@ -145,11 +145,11 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=s=>document.querySelector(s), fmt=n=>"PKR "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:0}), dateNow=()=>new Date().toISOString().slice(0,10);
 let currentUser=null,tab="dashboard",route=null,dealers=[],balances=[],loads=[],sales=[],expenses=[],payments=[],summary=[],products=[];
 function msg(t){$('#loginMsg').textContent=t}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();msg("Logging in…");const {error}=await sb.auth.signInWithPassword({email:$('#email').value,password:$('#password').value});if(error)msg(error.message);else boot()});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginForm button[type="submit"]')||$('#loginForm button');btn.disabled=true;msg("Logging in…");try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error){msg(error.message);return}if(!data.session){msg("Login did not return an active session. Please try again.");return}await boot()}catch(err){msg("Login error: "+(err?.message||"Please check your internet connection and try again."))}finally{btn.disabled=false}});
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('#modalClose').onclick=()=>$('#modal').classList.add('hidden');
 function openModal(title,body){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modal').classList.remove('hidden')}
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){$('#login').classList.remove('hidden');$('#app').classList.add('hidden');return}currentUser=session.user;$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await refresh();render()}
+async function boot(){try{const {data:{session},error}=await sb.auth.getSession();if(error)throw error;if(!session){currentUser=null;$('#login').classList.remove('hidden');$('#app').classList.add('hidden');return}currentUser=session.user;$('#login').classList.add('hidden');$('#app').classList.remove('hidden');await refresh();render()}catch(err){console.error("Marco session restore failed:",err);msg("Session check failed: "+(err?.message||"Please refresh and sign in again."));$('#login').classList.remove('hidden');$('#app').classList.add('hidden')}}
 async function refresh(){
  const q=async(t)=>{const {data,error}=await sb.from(t).select(t==='sales'?'*, sale_items(*)':'*');if(error)throw error;return data||[]};
  try{[dealers,loads,sales,expenses,payments,summary,products]=await Promise.all([q('dealers'),q('route_loads'),q('sales'),q('route_expenses'),q('dealer_payments'),q('route_profit_summary'),q('products')]);
@@ -260,7 +260,7 @@ async function closeRoute(){
 }
 function exportCSV(){const rows=[['Dealer','City','Phone','Opening balance','Current balance'],...balances.map(d=>[d.name,d.city,d.phone,d.opening_balance,d.current_balance])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download='marco-dealer-balances.csv';a.click();URL.revokeObjectURL(a.href)}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;render()}});
-sb.auth.onAuthStateChange((_event,session)=>{if(!session){$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}});
+sb.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;$('#login').classList.add('hidden');$('#app').classList.remove('hidden')}else if(event==="SIGNED_OUT"){currentUser=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}});
 boot();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script><script src="./dealer-accounts.js?v=27"></script>
 <script>
