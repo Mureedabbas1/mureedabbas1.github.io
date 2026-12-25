@@ -279,9 +279,9 @@ function bindQuickBillPage(){
  };
  lookup?.addEventListener('input',()=>{
   const q=lookup.value.trim().toLowerCase(),digits=quickDealerPhone(q);
-  const matches=dealers.filter(d=>!q||String(d.id).toLowerCase().includes(q)||String(d.name||'').toLowerCase().includes(q)||String(d.phone||'').toLowerCase().includes(q)||quickDealerPhone(d.phone).includes(digits));
+  const matches=dealers.filter(d=>!q||String(d.id).toLowerCase().includes(q)||String(d.name||'').toLowerCase().includes(q)||String(d.phone||'').toLowerCase().includes(q)||(digits.length>=3&&quickDealerPhone(d.phone).includes(digits)));
   select.innerHTML='<option value="">Dealer select karein</option>'+matches.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+' · '+esc(d.phone||'No phone')+' · ID '+esc(String(d.id).slice(0,8))+'</option>').join('');
-  const exact=dealers.find(d=>String(d.id).toLowerCase()===q||quickDealerPhone(d.phone)===digits);
+  const exact=dealers.find(d=>String(d.id).toLowerCase()===q||(digits.length>=7&&quickDealerPhone(d.phone)===digits));
   if(exact)select.value=exact.id;
   fillDealerInfo();
  });
