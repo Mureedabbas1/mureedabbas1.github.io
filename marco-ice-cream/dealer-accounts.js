@@ -73,11 +73,26 @@ function bindDetail(){
 function line(){
  return '<div class="bill-line" style="display:grid;grid-template-columns:1.5fr .6fr .8fr auto;gap:7px"><div class="field"><label>Item</label><select class="bp" required><option value="">Select</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join("")+'</select></div><div class="field"><label>Quantity</label><input class="bq" type="number" min="1" required></div><div class="field"><label>Dealers Rate</label><input class="br" type="number" min="0" step=".01" required></div><button type="button" class="close rm">×</button></div>';
 }
-function bindLines(){document.querySelectorAll(".bill-line").forEach(row=>{row.querySelector(".bp").onchange=e=>{const p=products.find(x=>x.id===e.target.value);if(p)row.querySelector(".br").value=p.factory_rate??"";};row.querySelector(".rm").onclick=()=>{if(document.querySelectorAll(".bill-line").length>1)row.remove();};});}
+function updateBillTotals(){
+ const total=[...document.querySelectorAll(".bill-line")].reduce((n,row)=>n+(Number(row.querySelector(".bq")?.value||0)*Number(row.querySelector(".br")?.value||0)),0);
+ const totalBox=$("#billTotal");if(totalBox)totalBox.textContent="Bill Total: "+fmt(total);
+ const type=$("#btype")?.value,paid=$("#bpaid");
+ if(paid&&type==="cash"){paid.value=total.toFixed(2);paid.readOnly=true;}
+ else if(paid&&type==="credit"){paid.value="0";paid.readOnly=true;}
+ else if(paid){paid.readOnly=false;}
+}
+function bindLines(){document.querySelectorAll(".bill-line").forEach(row=>{
+ row.querySelector(".bp").onchange=e=>{const p=products.find(x=>x.id===e.target.value);if(p)row.querySelector(".br").value=p.factory_rate??"";updateBillTotals();};
+ row.querySelector(".bq").oninput=updateBillTotals;row.querySelector(".br").oninput=updateBillTotals;
+ row.querySelector(".rm").onclick=()=>{if(document.querySelectorAll(".bill-line").length>1){row.remove();updateBillTotals();}};
+});updateBillTotals();}
 function openBill(){
  const d=dealers.find(x=>x.id===window.__marcoDealerId);
- openModal("New Bill · "+d.name,'<form id="dbf"><div class="field"><label>Date</label><input id="bdate" type="date" value="'+dateNow()+'" required></div><div id="blines">'+line()+'</div><button type="button" class="btn alt" id="addline">＋ Add Item</button><div class="field"><label>Payment Type</label><select id="btype"><option value="credit">Credit</option><option value="cash">Cash</option><option value="partial">Partial</option></select></div><div class="field"><label>Amount Received Now</label><input id="bpaid" type="number" min="0" value="0" required></div><div class="field"><label>Notes / Bill Number</label><input id="bmemo"></div><button class="btn">Save Bill</button></form>');
- $("#addline").onclick=()=>{$("#blines").insertAdjacentHTML("beforeend",line());bindLines();};bindLines();$("#dbf").onsubmit=saveBill;
+ if(!d)return alert("Please select a dealer first.");
+ window.__marcoBillRequestId=crypto.randomUUID();
+ openModal("New Bill · "+d.name,'<form id="dbf"><div class="field"><label>Date</label><input id="bdate" type="date" value="'+dateNow()+'" required></div><div id="blines">'+line()+'</div><button type="button" class="btn alt" id="addline">＋ Add Item</button><div class="notice" id="billTotal">Bill Total: PKR 0</div><div class="field"><label>Payment Type</label><select id="btype"><option value="credit">Credit</option><option value="cash">Cash</option><option value="partial">Partial</option></select></div><div class="field"><label>Payment Method</label><select id="bmethod"><option value="cash">Cash</option><option value="bank">Bank</option><option value="easypaisa">EasyPaisa</option><option value="jazzcash">JazzCash</option></select></div><div class="field"><label>Amount Received Now</label><input id="bpaid" type="number" min="0" step=".01" value="0" required></div><div class="field"><label>Notes</label><input id="bmemo"></div><button class="btn" type="submit">Save Bill</button></form>');
+ $("#addline").onclick=()=>{$("#blines").insertAdjacentHTML("beforeend",line());bindLines();};
+ bindLines();$("#btype").onchange=updateBillTotals;updateBillTotals();$("#dbf").onsubmit=saveBill;
 }
 async function saveBill(e){
  e.preventDefault();if(!route?.id)return alert("Please start the relevant route in Current Route first.");
@@ -302,26 +317,50 @@ bindPage=function(){
 const previousSaveBill=saveBill;
 saveBill=async function(e){
  e.preventDefault();
- if(!route?.id)return alert('Start the relevant route first.');
+ if(window.__marcoBillSaving)return;
+ if(!route?.id)return alert("Start the relevant route first.");
  const d=dealers.find(x=>x.id===window.__marcoDealerId);
- const items=[...document.querySelectorAll('.bill-line')].map(row=>({p:products.find(p=>p.id===row.querySelector('.bp').value),q:Number(row.querySelector('.bq').value),rate:Number(row.querySelector('.br').value)}));
- if(items.some(x=>!x.p||x.q<=0||!Number.isFinite(x.rate)||x.rate<0))return alert('Enter a valid item, quantity and rate.');
- const totals={};items.forEach(x=>totals[x.p.id]=(totals[x.p.id]||0)+x.q);
- for(const [pid,q] of Object.entries(totals)){
-  const p=products.find(x=>x.id===pid),stock=routeStockRows(route.id).find(x=>x.p.id===pid);
-  const available=stock?.remaining||0;
-  if(q>available)return alert('Not enough route stock for '+p.name+'. Available: '+available+'. Please add factory stock or check returned stock.');
+ if(!d)return alert("Please select a valid dealer.");
+ const form=e.currentTarget,button=form.querySelector('button[type="submit"]');
+ window.__marcoBillSaving=true;if(button){button.disabled=true;button.textContent="Saving bill…";}
+ try{
+  const items=[...document.querySelectorAll(".bill-line")].map(row=>({
+   p:products.find(p=>p.id===row.querySelector(".bp").value),
+   q:Number(row.querySelector(".bq").value),
+   rate:Number(row.querySelector(".br").value)
+  }));
+  if(!items.length||items.some(x=>!x.p||!Number.isFinite(x.q)||x.q<=0||!Number.isFinite(x.rate)||x.rate<0))
+   throw new Error("Enter a valid item, positive quantity and non-negative rate.");
+  const totals={};items.forEach(x=>totals[x.p.id]=(totals[x.p.id]||0)+x.q);
+  for(const [pid,q] of Object.entries(totals)){
+   const p=products.find(x=>x.id===pid),stock=routeStockRows(route.id).find(x=>x.p.id===pid),available=stock?.remaining||0;
+   if(q>available)throw new Error("Not enough route stock for "+p.name+". Available: "+available+". Please add factory stock or check returned stock.");
+  }
+  const total=items.reduce((n,x)=>n+x.q*x.rate,0),type=$("#btype").value;
+  const paid=type==="cash"?total:type==="credit"?0:Number($("#bpaid").value||0);
+  if(!Number.isFinite(paid)||paid<0||paid>total||(type==="partial"&&(paid<=0||paid>=total)))
+   throw new Error("Enter a valid payment amount for the selected payment type.");
+  const requestId=window.__marcoBillRequestId||crypto.randomUUID();
+  const payload=items.map(x=>({product_id:x.p.id,quantity:x.q,sale_rate:x.rate}));
+  const {data,error}=await sb.rpc("create_marco_sale",{
+   p_request_id:requestId,p_route_id:route.id,p_dealer_id:d.id,p_payment_type:type,
+   p_paid_amount:paid,p_payment_method:$("#bmethod").value,
+   p_sold_at:new Date($("#bdate").value+"T12:00:00+05:00").toISOString(),
+   p_notes:$("#bmemo").value,p_items:payload
+  });
+  if(error)throw error;
+  const result=Array.isArray(data)?data[0]:data;
+  if(!result?.sale_id)throw new Error("The database did not return a saved bill ID.");
+  window.__marcoBillRequestId=null;
+  $("#modal").classList.add("hidden");await refresh();render();
+  const message="MARCO ICE CREAM\nDealer: "+d.name+"\nDate: "+$("#bdate").value+"\nBill: "+(result.bill_number||result.sale_id)+"\n"+items.map(x=>x.p.name+" | "+x.q+" x Rs "+x.rate+" = Rs "+(x.q*x.rate)).join("\n")+"\nBill total: Rs "+total+"\nReceived: Rs "+paid+"\nOutstanding: Rs "+amount(d);
+  const phone=(whatsappNumbers(d.phone)[0]||"");
+  if(phone&&confirm("Bill saved successfully. Send it via WhatsApp?"))window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank","noopener");
+ }catch(err){
+  alert("Bill was not saved: "+(err?.message||"Please try again."));
+ }finally{
+  window.__marcoBillSaving=false;if(button){button.disabled=false;button.textContent="Save Bill";}
  }
- const total=items.reduce((n,x)=>n+x.q*x.rate,0),paid=Number($('#bpaid').value||0),type=$('#btype').value;
- if(paid<0||paid>total||(type==='cash'&&paid!==total)||(type==='credit'&&paid!==0)||(type==='partial'&&(paid<=0||paid>=total)))return alert('Enter a valid payment amount.');
- const {data:s,error}=await sb.from('sales').insert({route_id:route.id,dealer_id:d.id,payment_type:type,sold_at:new Date($('#bdate').value+'T12:00:00').toISOString(),notes:$('#bmemo').value}).select().single();
- if(error)return alert(error.message);
- const rows=items.map(x=>({sale_id:s.id,product_id:x.p.id,product_name:x.p.name,quantity:x.q,purchase_rate:Number(x.p.factory_rate||0),sale_rate:x.rate}));
- const {error:ie}=await sb.from('sale_items').insert(rows);if(ie)return alert('Bill created, but items could not be saved: '+ie.message);
- if(paid>0){const {error:pe}=await sb.from('dealer_payments').insert({dealer_id:d.id,route_id:route.id,amount:paid,method:'cash',notes:'Bill payment · '+($('#bmemo').value||s.id)});if(pe)return alert('Bill saved, but payment could not be saved: '+pe.message);}
- $('#modal').classList.add('hidden');await refresh();render();
- const message='MARCO ICE CREAM\nDealer: '+d.name+'\nDate: '+$('#bdate').value+'\nBill: '+(s.bill_number||s.id)+'\n'+rows.map(x=>x.product_name+' | '+x.quantity+' x Rs '+x.sale_rate+' = Rs '+(x.quantity*x.sale_rate)).join('\n')+'\nBill total: Rs '+total+'\nReceived: Rs '+paid+'\nOutstanding: Rs '+amount(d);
- const phone=String(d.phone||'').replace(/\D/g,'');if(phone&&confirm('Bill saved. Send it via WhatsApp?'))window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 };
 
 /* If the original login boot completed before this extension loaded, refresh once with the extended data model. */
