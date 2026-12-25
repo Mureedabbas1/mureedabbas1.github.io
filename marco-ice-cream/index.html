@@ -252,7 +252,7 @@ function bindPage(){
  $('#exportCsv')?.addEventListener('click',exportCSV);$('#printReport')?.addEventListener('click',()=>window.print());
 }
 function productSelectOptions(){return products.slice().sort((a,b)=>(a.display_order||999)-(b.display_order||999)).map(p=>`<option value="${p.id}">${esc(p.name)} · ${p.factory_rate==null?'Rate not listed':fmt(p.factory_rate)}</option>`).join('')}
-function quickDealerPhone(value){return String(value||'').replace(/\\D/g,'').replace(/^0/,'92')}
+function quickDealerPhone(value){return String(value||'').replace(/\D/g,'').replace(/^0/,'92')}
 function quickBillStock(p){
  const loaded=loads.filter(x=>x.route_id===route?.id&&(x.product_id===p.id||(!x.product_id&&String(x.product_name||'').toLowerCase()===String(p.name||'').toLowerCase()))).reduce((n,x)=>n+Number(x.quantity||0),0);
  const sold=sales.filter(x=>x.route_id===route?.id).flatMap(x=>x.sale_items||[]).filter(x=>x.product_id===p.id||(!x.product_id&&String(x.product_name||'').toLowerCase()===String(p.name||'').toLowerCase())).reduce((n,x)=>n+Number(x.quantity||0),0);
