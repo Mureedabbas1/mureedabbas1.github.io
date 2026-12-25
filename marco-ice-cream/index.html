@@ -142,7 +142,7 @@ tbody tr:hover td{background:#fbf8ef}
 const SUPABASE_URL="https://ncmgcgvfjnogjdqxvwjr.supabase.co";
 const SUPABASE_KEY="sb_publishable__VaKYX3KTlVp909WnYErcg_mN_BVqtD";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=s=>document.querySelector(s), fmt=n=>"PKR "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:0}), dateNow=()=>new Date().toISOString().slice(0,10);
+const $=s=>document.querySelector(s), fmt=n=>"PKR "+Number(n||0).toLocaleString("en-PK",{maximumFractionDigits:0}), dateNow=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const v=t=>p.find(x=>x.type===t)?.value;return v('year')+'-'+v('month')+'-'+v('day')};
 let currentUser=null,tab="dashboard",route=null,dealers=[],balances=[],loads=[],sales=[],expenses=[],payments=[],summary=[],products=[];
 function msg(t){$('#loginMsg').textContent=t}
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('#loginForm button[type="submit"]')||$('#loginForm button');btn.disabled=true;msg("Logging in…");try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error){msg(error.message);return}if(!data.session){msg("Login did not return an active session. Please try again.");return}await boot()}catch(err){msg("Login error: "+(err?.message||"Please check your internet connection and try again."))}finally{btn.disabled=false}});
@@ -262,7 +262,7 @@ function exportCSV(){const rows=[['Dealer','City','Phone','Opening balance','Cur
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b){tab=b.dataset.tab;render()}});
 sb.auth.onAuthStateChange((event,session)=>{if(session){currentUser=session.user;$('#login').classList.add('hidden');$('#app').classList.remove('hidden')}else if(event==="SIGNED_OUT"){currentUser=null;$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}});
 boot();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script><script src="./dealer-accounts.js?v=27"></script>
+</script><script src="./dealer-accounts.js?v=28"></script>
 <script>
 /* Separate completed-route archive and full route detail screen */
 let closedRouteRows=[], routeClosings=[], historyReturns=[], selectedClosedRouteId=null, showArchivedRoutes=false;
