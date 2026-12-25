@@ -227,14 +227,7 @@ stockPage=function(){
  '<section class="panel"><h2>Factory Stock History</h2><div class="tablewrap"><table><thead><tr><th>Date</th><th>Route</th><th>Product</th><th>Source</th><th>Quantity</th><th>Factory Rate</th></tr></thead><tbody>'+
  loads.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(x=>'<tr><td>'+datePk(x.created_at)+'</td><td>'+esc(summary.find(z=>z.route_id===x.route_id)?.route_name||'Route')+'</td><td>'+esc(x.product_name)+'</td><td>'+((x.source||'factory')==='carry_forward'?'Carried Forward':'Factory')+'</td><td>'+x.quantity+'</td><td>'+fmt(x.purchase_rate)+'</td></tr>').join('')+'</tbody></table></div></section>';
 };
-salesPage=function(){
- const r=route||{};
- return '<section class="panel"><div class="toolbar"><div><h2>Dealer Sales</h2><span class="small">Select a dealer, add all items delivered and enter cash received. Unpaid amount stays in the dealer account.</span></div><button class="btn" id="createRouteBill" '+(r.id?'':'disabled')+'>＋ Create Dealer Bill</button></div>'+
- '<div class="grid"><div class="stat"><small>Route Sales</small><strong>'+fmt((summary.find(x=>x.route_id===r.id)||{}).sales_total||0)+'</strong></div><div class="stat"><small>Items Sold</small><strong>'+routeStockRows(r.id).reduce((n,x)=>n+x.sold,0)+'</strong></div></div>'+
- '<div class="tablewrap"><table><thead><tr><th>Date</th><th>Dealer</th><th>Items</th><th>Quantity</th><th>Bill Total</th><th>Payment Type</th></tr></thead><tbody>'+
- sales.filter(x=>x.route_id===r.id).map(s=>'<tr><td>'+String(s.sold_at||'').slice(0,10)+'</td><td>'+esc(dealers.find(d=>d.id===s.dealer_id)?.name||'')+'</td><td>'+esc((s.sale_items||[]).map(i=>i.product_name).join(', '))+'</td><td>'+(s.sale_items||[]).reduce((n,i)=>n+Number(i.quantity||0),0)+'</td><td>'+fmt((s.sale_items||[]).reduce((n,i)=>n+Number(i.quantity||0)*Number(i.sale_rate||0),0))+'</td><td>'+esc(s.payment_type||'credit')+'</td></tr>').join('')||'<tr><td colspan="6" class="empty">No dealer sales on this route yet.</td></tr>'+
- '</tbody></table></div></section>';
-};
+/* Quick Billing uses the full-page salesPage from index.html. Do not override it here. */
 startRoute=async function(){
  if(route?.id)return alert('A route is already active. Close it before starting another route.');
  openModal('Start Delivery Route','<p class="small">Choose the route you are taking today. Any unassigned returned stock will be loaded into this route automatically.</p><form id="simpleRouteForm"><div class="field"><label>Delivery Route</label><select id="simpleRouteChoice" required><option value="">Choose a route</option><option value="1">Route 1 · Salam Interchange to Piplan</option><option value="2">Route 2 · Bhabra to Farooqabad</option></select></div><div class="field"><label>Route Date</label><input id="simpleRouteDate" type="date" value="'+dateNow()+'" required></div><button class="btn" style="width:100%">Start This Route</button></form>');
