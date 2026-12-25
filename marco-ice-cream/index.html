@@ -230,10 +230,6 @@ function printSaleInvoice(saleId){
  window.addEventListener('resize',()=>{if(!mobile())close();});
 })();
 <\/script>
-<script>
-/* Ensure the sheet opens edge-to-edge and all sheet controls remain bound. */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tab="sales"],[data-go="sales"],[data-mobile-tab="sales"]');if(b){setTimeout(()=>{if(typeof bindQuickBillPage==='function')bindQuickBillPage()},0)}});
-</script>
 </body></html>`);
  w.document.close();w.focus();
 }
