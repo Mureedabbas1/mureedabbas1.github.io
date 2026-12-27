@@ -259,6 +259,59 @@ tbody tr:hover td{background:#fbf8ef}
  .qb-actions button{height:27px!important;min-height:27px!important}
 }
 
+
+/* Two-column compact Quick Bill: all active products share the available phone screen */
+@media(max-width:760px){
+ .quick-billing-screen{height:100dvh!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:3px!important;padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important}
+ .qb-head{flex:0 0 auto!important;margin:0!important;padding:4px 7px!important;min-height:0!important;gap:4px!important}
+ .qb-brand{font-size:12px!important;line-height:1!important}
+ .qb-brand span{font-size:8px!important}
+ .qb-head h1{font-size:10px!important;margin:2px 0!important}
+ .qb-head-actions{gap:3px!important}
+ .qb-route{font-size:7px!important;padding:3px 4px!important}
+ #qbBack{min-height:26px!important;padding:3px 6px!important;font-size:9px!important}
+ .qb-paper{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;gap:3px!important;margin:0!important;padding:4px!important}
+ .qb-meta{flex:0 0 auto!important;grid-template-columns:minmax(0,1.7fr) minmax(0,.8fr) minmax(0,.8fr)!important;gap:3px!important}
+ .qb-meta .field,.qb-meta .field:first-child{grid-column:auto!important;margin:0!important;min-width:0!important}
+ .qb-meta .field label{font-size:8px!important;line-height:1!important;margin:0 0 2px!important}
+ .qb-meta input,.qb-meta select{height:26px!important;min-height:26px!important;padding:2px 4px!important;font-size:10px!important}
+ .qb-dealer-info{flex:0 0 auto!important;min-height:0!important;max-height:19px!important;overflow:hidden!important;margin:0!important;padding:2px 5px!important;font-size:8px!important;line-height:1.2!important}
+ .qb-table-wrap{flex:1 1 0!important;min-height:0!important;height:100%!important;overflow:hidden!important;border:1px solid #d9d5c9!important}
+ .qb-table{display:block!important;width:100%!important;height:100%!important;min-width:0!important;table-layout:fixed!important;border-collapse:collapse!important}
+ .qb-table thead{display:none!important}
+ .qb-table tbody{display:grid!important;width:100%!important;height:100%!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(var(--qb-row-count,1),minmax(0,1fr))!important;grid-auto-flow:row!important;gap:0!important}
+ .qb-table tr[data-quick-product]{display:grid!important;grid-template-columns:minmax(0,1fr) 30px 43px!important;grid-template-rows:minmax(0,1fr)!important;align-items:center!important;gap:2px!important;width:100%!important;height:100%!important;min-height:0!important;padding:1px 3px!important;border:0!important;border-bottom:1px solid #e7eaf0!important;border-right:1px solid #eef0f3!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+ .qb-table tr:nth-child(even){background:#f7f9fb!important}
+ .qb-table td{display:block!important;min-width:0!important;width:100%!important;height:auto!important;min-height:0!important;padding:0!important;border:0!important;white-space:normal!important;overflow:hidden!important}
+ .qb-table .sheet-no,.qb-table .sheet-stock,.qb-table td:nth-child(4){display:none!important}
+ .qb-table .sheet-product{grid-column:1!important;grid-row:1!important;align-self:center!important;min-width:0!important}
+ .qb-table .sheet-product strong{display:block!important;font-size:8px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .qb-table .sheet-product small{display:block!important;font-size:6px!important;line-height:1.05!important;margin-top:2px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;color:#68778b!important}
+ .qb-table td:nth-child(5){grid-column:2!important;grid-row:1!important;align-self:center!important}
+ .qb-table td:nth-child(6){grid-column:3!important;grid-row:1!important;align-self:center!important;text-align:right!important;min-width:0!important}
+ .qb-table .sheet-qty{display:block!important;width:100%!important;max-width:none!important;height:20px!important;min-height:20px!important;padding:1px!important;font-size:10px!important;line-height:1!important;text-align:center!important;border:1px solid #c9a64e!important;border-radius:3px!important}
+ .qb-table .sheet-amount{min-width:0!important;font-size:6.5px!important;line-height:1!important;white-space:nowrap!important}
+ .qb-bottom{flex:0 0 auto!important;display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:center!important;gap:3px!important;margin:0!important}
+ .qb-payment{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:3px!important}
+ .qb-payment .field{margin:0!important;min-width:0!important}
+ .qb-payment .field label{font-size:7px!important;margin:0 0 1px!important}
+ .qb-payment select,.qb-payment input{height:24px!important;min-height:24px!important;padding:1px 3px!important;font-size:9px!important}
+ .qb-total{position:static!important;display:flex!important;gap:3px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+ .qb-total>div{flex:1!important;min-width:0!important;padding:3px!important;border-radius:4px!important;border-top-width:2px!important}
+ .qb-total small{font-size:7px!important;line-height:1!important}
+ .qb-total strong{font-size:10px!important;margin-top:2px!important;line-height:1!important}
+ .qb-actions{flex:0 0 auto!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important;margin:0!important;padding:3px 0 0!important}
+ .qb-actions button{min-height:26px!important;height:26px!important;padding:2px 4px!important;font-size:9px!important;border-radius:4px!important}
+ .qb-actions .small{display:none!important}
+ .qb-history{display:none!important}
+}
+@media(max-width:380px){
+ .qb-table tr[data-quick-product]{grid-template-columns:minmax(0,1fr) 27px 38px!important;gap:1px!important;padding:1px 2px!important}
+ .qb-table .sheet-product strong{font-size:7px!important}
+ .qb-table .sheet-product small{font-size:5.5px!important}
+ .qb-table .sheet-amount{font-size:6px!important}
+}
+
 </style></head><body>
 <div id="login" class="login"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small class="muted">Distribution Manager</small></div></div><h2 style="margin-top:24px">Welcome back</h2><p>Sign in to your account.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button class="btn" style="width:100%;margin-top:8px">Login</button><div id="loginMsg" class="small" style="margin-top:12px"></div></form><div class="notice">Ask the administrator to create your account.</div></div>
 <div id="app" class="hidden"><div class="shell"><header class="top"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small>Distribution Manager · Frozen Dessert</small></div></div><div class="actions"><span class="routepill">Salesman: Anayat Ali</span><button id="appBackButton" type="button" aria-label="Go back">← واپس</button><button id="sidebarToggle" class="btn alt" type="button" aria-label="Open navigation" aria-expanded="false">☰ Menu</button><button id="logout" class="btn alt">Logout</button></div></header><div class="workspace"><nav class="nav" id="nav" aria-label="Main navigation"><div class="sidebar-label">آسان مینیو</div><button data-tab="dashboard" class="active"><span>▦</span> ہوم / خلاصہ</button><button data-tab="dealers"><span>♙</span> ڈیلرز</button><button data-tab="route"><span>➤</span> موجودہ روٹ</button><button data-tab="stock"><span>▣</span> فیکٹری اسٹاک</button><button data-tab="sales"><span>▤</span> نیا بل / سیل</button><button data-tab="expenses"><span>↗</span> اخراجات</button><button data-tab="payments"><span>⇄</span> پیمنٹس</button><button data-tab="reports"><span>▥</span> رپورٹس</button></nav><main id="content"></main></div><div class="foot">Marco Ice Cream Distribution · Data is securely stored online.</div></div></div>
@@ -315,7 +368,7 @@ function stockPage(){const ordered=products.slice().sort((a,b)=>(a.display_order
  (!route?'<div class="notice">بل بنانے سے پہلے Current Route شروع کریں۔</div>':'')+
  '<form id="quickBillForm" class="qb-paper"><div class="qb-meta"><div class="field"><label>Dealer کا نام / موبائل / ID</label><input id="quickDealerLookup" list="quickDealerList" type="text" placeholder="نام یا موبائل لکھیں" autocomplete="off" required><datalist id="quickDealerList">'+dealers.map(d=>'<option value="'+esc(d.name)+' · '+esc(d.phone||'')+'"></option><option value="'+esc(d.phone||'')+'"></option><option value="'+esc(d.id)+'"></option>').join('')+'</datalist><select id="quickDealer" required class="hidden"><option value="">Dealer</option>'+dealerOpts+'</select></div><div class="field"><label>تاریخ</label><input value="'+dateNow()+'" readonly></div><div class="field"><label>Salesman</label><input value="Anayat Ali" readonly></div></div>'+
  '<div id="quickDealerInfo" class="qb-dealer-info">Dealer منتخب کریں۔</div>'+
- '<div class="qb-table-wrap"><table class="qb-table"><thead><tr><th>#</th><th>آئٹم کا نام</th><th>اسٹاک (کارٹن)</th><th>فی کارٹن ریٹ (PKR)</th><th>کارٹن کی مقدار</th><th>کل رقم</th></tr></thead><tbody id="quickBillItems">'+(rows||'<tr><td colspan="6">کوئی پروڈکٹ موجود نہیں۔</td></tr>')+'</tbody></table></div>'+
+ '<div class="qb-table-wrap"><table class="qb-table"><thead><tr><th>#</th><th>آئٹم کا نام</th><th>اسٹاک (کارٹن)</th><th>فی کارٹن ریٹ (PKR)</th><th>کارٹن کی مقدار</th><th>کل رقم</th></tr></thead><tbody id="quickBillItems" style="--qb-row-count:'+Math.max(1,Math.ceil(ordered.length/2))+'">'+(rows||'<tr><td colspan="6">کوئی پروڈکٹ موجود نہیں۔</td></tr>')+'</tbody></table></div>'+
  '<div class="qb-bottom"><div class="qb-payment"><div class="field"><label>Payment Type</label><select id="quickBillPaymentType"><option value="credit">Credit</option><option value="cash">Cash</option><option value="partial">Partial</option></select></div><div class="field"><label>Received Now (PKR)</label><input id="quickBillReceived" type="number" min="0" step="0.01" value="0"></div></div><div class="qb-total"><div><small>Total Cartons</small><strong id="quickBillQtyTotal">0</strong></div><div><small>Grand Total</small><strong id="quickBillTotal">PKR 0</strong></div></div></div>'+
  '<div class="qb-actions"><button class="btn" type="submit" '+(route?'':'disabled')+'>✓ بل محفوظ کریں</button><button class="btn alt" type="button" id="quickBillReset">نیا بل / صاف کریں</button><span class="small">صرف مقدار درج کریں؛ ہر آئٹم کی رقم اور مجموعہ خود حساب ہوگا۔</span></div></form>'+
  '<section class="qb-history"><div class="toolbar"><h2>Saved Bills / Invoices</h2><span class="small">'+sales.length+' محفوظ بل</span></div><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Dealer</th><th>Items</th><th>Total</th><th>Bill</th></tr></thead><tbody>'+sales.map(s=>{const items=s.sale_items||[],total=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(i.sale_rate||0),0);return '<tr><td>#M-'+esc(String(s.id).slice(0,8).toUpperCase())+'</td><td>'+datePk(s.sold_at||s.created_at)+'</td><td>'+esc(dealers.find(d=>d.id===s.dealer_id)?.name||'')+'</td><td>'+items.length+'</td><td class="money">'+fmt(total)+'</td><td><button class="btn alt" type="button" data-print-sale="'+s.id+'">Print</button></td></tr>'}).join('')||'<tr><td colspan="6" class="empty">ابھی کوئی بل محفوظ نہیں۔</td></tr>'+'</tbody></table></div></section></div>';
