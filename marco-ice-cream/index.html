@@ -192,9 +192,16 @@ tbody tr:hover td{background:#fbf8ef}
  .qb-total strong{font-size:15px}
 }
 
+
+/* Reliable mobile menu and in-app back navigation */
+#appBackButton{display:inline-flex!important;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 12px;background:#fff;color:#173454;border:1px solid #c9a64e;border-radius:7px;font-weight:800}
+#sidebarToggle{display:inline-flex!important;align-items:center;justify-content:center;min-height:40px}
+#sidebarOverlay{display:none}
+@media(max-width:760px){#appBackButton{min-width:42px;padding:8px 10px;font-size:12px}#sidebarToggle{min-width:42px;padding:8px 10px}#nav.nav{z-index:51}#sidebarOverlay{z-index:50}#mobileAppNav{z-index:45}}
+
 </style></head><body>
 <div id="login" class="login"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small class="muted">Distribution Manager</small></div></div><h2 style="margin-top:24px">Welcome back</h2><p>Sign in to your account.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button class="btn" style="width:100%;margin-top:8px">Login</button><div id="loginMsg" class="small" style="margin-top:12px"></div></form><div class="notice">Ask the administrator to create your account.</div></div>
-<div id="app" class="hidden"><div class="shell"><header class="top"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small>Distribution Manager · Frozen Dessert</small></div></div><div class="actions"><span class="routepill">Salesman: Anayat Ali</span><button id="sidebarToggle" class="btn alt" type="button" aria-label="Open navigation" aria-expanded="false">☰ Menu</button><button id="logout" class="btn alt">Logout</button></div></header><div class="workspace"><nav class="nav" id="nav" aria-label="Main navigation"><div class="sidebar-label">آسان مینیو</div><button data-tab="dashboard" class="active"><span>▦</span> ہوم / خلاصہ</button><button data-tab="dealers"><span>♙</span> ڈیلرز</button><button data-tab="route"><span>➤</span> موجودہ روٹ</button><button data-tab="stock"><span>▣</span> فیکٹری اسٹاک</button><button data-tab="sales"><span>▤</span> نیا بل / سیل</button><button data-tab="expenses"><span>↗</span> اخراجات</button><button data-tab="payments"><span>⇄</span> پیمنٹس</button><button data-tab="reports"><span>▥</span> رپورٹس</button></nav><main id="content"></main></div><div class="foot">Marco Ice Cream Distribution · Data is securely stored online.</div></div></div>
+<div id="app" class="hidden"><div class="shell"><header class="top"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small>Distribution Manager · Frozen Dessert</small></div></div><div class="actions"><span class="routepill">Salesman: Anayat Ali</span><button id="appBackButton" type="button" aria-label="Go back">← واپس</button><button id="sidebarToggle" class="btn alt" type="button" aria-label="Open navigation" aria-expanded="false">☰ Menu</button><button id="logout" class="btn alt">Logout</button></div></header><div class="workspace"><nav class="nav" id="nav" aria-label="Main navigation"><div class="sidebar-label">آسان مینیو</div><button data-tab="dashboard" class="active"><span>▦</span> ہوم / خلاصہ</button><button data-tab="dealers"><span>♙</span> ڈیلرز</button><button data-tab="route"><span>➤</span> موجودہ روٹ</button><button data-tab="stock"><span>▣</span> فیکٹری اسٹاک</button><button data-tab="sales"><span>▤</span> نیا بل / سیل</button><button data-tab="expenses"><span>↗</span> اخراجات</button><button data-tab="payments"><span>⇄</span> پیمنٹس</button><button data-tab="reports"><span>▥</span> رپورٹس</button></nav><main id="content"></main></div><div class="foot">Marco Ice Cream Distribution · Data is securely stored online.</div></div></div>
 <div id="sidebarOverlay" aria-hidden="true"></div>
 <div id="modal" class="modal hidden"><div class="modalbox"><div class="modalhead"><h2 id="modalTitle">Add record</h2><button class="close" id="modalClose" aria-label="Close" title="Close">✕</button></div><div id="modalBody"></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
@@ -710,30 +717,37 @@ closeRoute = async function(){
 (()=>{
  const app=document.getElementById('app'),shell=app?.querySelector('.shell');
  if(!app||!shell)return;
- const install=document.createElement('button');
- install.id='installApp';install.className='btn alt';install.type='button';install.textContent='＋ Install';
- install.style.display='none';shell.querySelector('.top .actions')?.prepend(install);
- const mobile=document.createElement('nav');mobile.id='mobileAppNav';mobile.setAttribute('aria-label','App navigation');
- mobile.innerHTML=[['dashboard','⌂','ہوم'],['route','➤','روٹ'],['sales','▤','بل'],['stock','▣','اسٹاک'],['more','•••','مزید']]
- .map(([t,i,n])=>'<button type="button" data-mobile-tab="'+t+'"><span class="navIcon">'+i+'</span><span>'+n+'</span></button>').join('');
- app.appendChild(mobile);
- let deferredInstall=null;
- const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const navEl=document.getElementById('nav'),toggle=document.getElementById('sidebarToggle'),overlay=document.getElementById('sidebarOverlay'),back=document.getElementById('appBackButton');
+ const mobile=()=>matchMedia('(max-width:760px)').matches;
+ const closeMenu=()=>{navEl?.classList.remove('sidebar-open');overlay?.classList.remove('visible');toggle?.setAttribute('aria-expanded','false');};
+ const openMenu=()=>{navEl?.classList.add('sidebar-open');overlay?.classList.add('visible');toggle?.setAttribute('aria-expanded','true');};
+ toggle?.addEventListener('click',()=>navEl?.classList.contains('sidebar-open')?closeMenu():openMenu());
+ overlay?.addEventListener('click',closeMenu);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+ window.addEventListener('resize',()=>{if(!mobile())closeMenu();});
+ const install=document.createElement('button');install.id='installApp';install.className='btn alt';install.type='button';install.textContent='＋ Install';install.style.display='none';shell.querySelector('.top .actions')?.prepend(install);
+ const mobileNav=document.createElement('nav');mobileNav.id='mobileAppNav';mobileNav.setAttribute('aria-label','App navigation');
+ mobileNav.innerHTML=[['dashboard','⌂','ہوم'],['route','➤','روٹ'],['sales','▤','بل'],['stock','▣','اسٹاک'],['more','•••','مزید']].map(([t,i,n])=>'<button type="button" data-mobile-tab="'+t+'"><span class="navIcon">'+i+'</span><span>'+n+'</span></button>').join('');
+ app.appendChild(mobileNav);
+ let deferredInstall=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const refreshInstall=()=>{install.style.display=(!standalone()&&(deferredInstall||/iPhone|iPad|iPod/i.test(navigator.userAgent)))?'inline-flex':'none'};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});
- addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
- install.addEventListener('click',async()=>{
-  if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}
-  else alert('iPhone par Safari mein Share button dabayein, phir “Add to Home Screen” select karein.');
- });
- const update=()=>mobile.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===tab||(b.dataset.mobileTab==='more'&&tab==='more')));
- const more=()=>{tab='more';nav();update();const items=[['dealers','ڈیلرز','👥'],['completed','پرانے روٹس','🗓'],['expenses','اخراجات','💸'],['payments','پیمنٹس','↔'],['reports','رپورٹس','📊']];
- $('#content').innerHTML='<section class="panel"><h2>مزید کام</h2><div class="grid">'+items.map(([t,n,i])=>'<button class="btn alt" style="min-height:76px" data-more-tab="'+t+'"><span style="font-size:22px">'+i+'</span><br>'+n+'</button>').join('')+'</div></section>';};
- mobile.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-tab]');if(!b)return;const t=b.dataset.mobileTab;if(t==='more'){more();return;}tab=t;render();update();});
- $('#content').addEventListener('click',e=>{const b=e.target.closest('[data-more-tab]');if(!b)return;tab=b.dataset.moreTab;selectedClosedRouteId=null;render();update();});
- const oldRender=window.render;if(typeof oldRender==='function')window.render=function(){oldRender();update();};
- const oldBoot=window.boot;if(typeof oldBoot==='function')window.boot=async function(){await oldBoot();update();};
- refreshInstall();update();
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
+ install.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}else alert('iPhone par Safari mein Share button dabayein, phir “Add to Home Screen” select karein.');});
+ let stack=[{tab:'dashboard',detail:null}];
+ const current=()=>stack[stack.length-1]||{tab:'dashboard',detail:null};
+ const updateNav=()=>{const t=current().tab;mobileNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===t||(b.dataset.mobileTab==='more'&&t==='more')));back.disabled=stack.length<=1&&t==='dashboard';back.style.opacity=back.disabled?'.55':'1';};
+ const showMore=()=>{tab='more';nav();closeMenu();const items=[['dealers','ڈیلرز','👥'],['completed','پرانے روٹس','🗓'],['expenses','اخراجات','💸'],['payments','پیمنٹس','↔'],['reports','رپورٹس','📊']];document.getElementById('content').innerHTML='<section class="panel"><h2>مزید کام</h2><div class="grid">'+items.map(([t,n,i])=>'<button class="btn alt" style="min-height:76px" data-more-tab="'+t+'"><span style="font-size:22px">'+i+'</span><br>'+n+'</button>').join('')+'</div></section>';};
+ const paint=()=>{const item=current();tab=item.tab;if(item.tab==='more')showMore();else{if(typeof selectedClosedRouteId!=='undefined')selectedClosedRouteId=item.detail||null;render();}closeMenu();updateNav();};
+ const go=(t,detail=null)=>{stack.push({tab:t,detail});history.pushState({marcoApp:true},'','#'+t);paint();};
+ const goBack=()=>{if(stack.length>1){history.back();return;}if(current().tab!=='dashboard'){stack=[{tab:'dashboard',detail:null}];paint();return;}closeMenu();};
+ back?.addEventListener('click',goBack);
+ history.replaceState({marcoApp:true,base:true},'','#app');
+ addEventListener('popstate',()=>{if(stack.length>1)stack.pop();else stack=[{tab:'dashboard',detail:null}];paint();if(location.hash===''||location.hash==='#app')history.replaceState({marcoApp:true,base:true},'','#app');});
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-tab],[data-go],[data-more-tab]');if(!b)return;const target=b.dataset.tab||b.dataset.go||b.dataset.moreTab;if(!target)return;e.preventDefault();e.stopImmediatePropagation();closeMenu();go(target,target==='completed'&&typeof selectedClosedRouteId!=='undefined'?selectedClosedRouteId:null);},true);
+ mobileNav.addEventListener('click',e=>{const b=e.target.closest('[data-mobile-tab]');if(b)go(b.dataset.mobileTab);});
+ const originalRender=window.render;if(typeof originalRender==='function')window.render=function(){originalRender();updateNav();};
+ const originalBoot=window.boot;if(typeof originalBoot==='function')window.boot=async function(){await originalBoot();updateNav();};
+ refreshInstall();updateNav();
 })();
 </script>
 </body></html>
