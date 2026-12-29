@@ -566,8 +566,8 @@ function bindQuickBillPage(){
 }
 async function saveQuickBill(e){
  e.preventDefault();
- if(!route?.id)return alert('First Current Route start karein.');
- const dealerId=$('#quickDealer')?.value;if(!dealerId)return alert('Dealer ID ya mobile number se dealer select karein.');
+ if(!route?.id)return alert('Start the current route first.');
+ const dealerId=$('#quickDealer')?.value;if(!dealerId)return alert('Select a dealer using the Dealer ID or mobile number.');
  const rows=[...document.querySelectorAll('#quickBillItems tr[data-quick-product]')],items=[];
  for(const row of rows){
   const p=products.find(x=>String(x.id)===String(row.dataset.quickProduct));
@@ -579,21 +579,21 @@ async function saveQuickBill(e){
   if(quantity>available)return alert(p.name+' ki quantity zyada hai. Vehicle stock: '+available+', requested: '+quantity+'.');
   items.push({product_id:p.id,product_name:p.name,quantity,purchase_rate:Number(p.factory_rate||0),sale_rate:rate});
  }
- if(!items.length)return alert('Kam az kam aik item ki quantity enter karein.');
+ if(!items.length)return alert('Enter a quantity for at least one item.');
  const total=items.reduce((n,x)=>n+x.quantity*x.sale_rate,0),received=Number($('#quickBillReceived')?.value)||0,paymentType=$('#quickBillPaymentType')?.value||'credit';
- if(received<0||received>total)return alert('Received amount bill total se zyada ya zero se kam nahi ho sakta.');
+ if(received<0||received>total)return alert('The received amount cannot be negative or greater than the bill total.');
  if(paymentType==='cash'&&Math.abs(received-total)>0.01)return alert('Cash bill ke liye received amount total bill ke barabar hona chahiye.');
- if(paymentType==='credit'&&received>0)return alert('Credit bill mein received amount zero rakhein.');
+ if(paymentType==='credit'&&received>0)return alert('For a credit bill, the received amount must be zero.');
  const {data:s,error}=await sb.from('sales').insert({route_id:route.id,dealer_id:dealerId,payment_type:paymentType}).select().single();
- if(error)return alert('Bill header save nahi hua: '+error.message);
+ if(error)return alert('Could not save the bill header: '+error.message);
  const saleItems=items.map(x=>({...x,sale_id:s.id}));
  const {error:itemError}=await sb.from('sale_items').insert(saleItems);
- if(itemError){await sb.from('sales').delete().eq('id',s.id);return alert('Bill items save nahi huay: '+itemError.message);}
+ if(itemError){await sb.from('sales').delete().eq('id',s.id);return alert('Could not save bill items: '+itemError.message);}
  if(received>0){
   const {error:paymentError}=await sb.from('dealer_payments').insert({dealer_id:dealerId,route_id:route.id,paid_at:new Date(dateNow()+'T12:00:00+05:00').toISOString(),amount:received,method:'cash',notes:'Received against Marco bill M-'+String(s.id).slice(0,8).toUpperCase()});
-  if(paymentError){await refresh();render();return alert('Bill save ho gaya, lekin payment record save nahi hua: '+paymentError.message+' · Bill ID: '+s.id);}
+  if(paymentError){await refresh();render();return alert('The bill was saved, but the payment record could not be saved: '+paymentError.message+' · Bill ID: '+s.id);}
  }
- await refresh();render();alert('Dealer bill successfully save ho gaya. Ab Sales Bills mein Print Bill se PDF ya print nikaal sakte hain.');
+ await refresh();render();alert('Dealer bill saved successfully. Open Sales Bills and select Print Bill to print it or save it as a PDF.');
 }
 
 async function saveStock(e){e.preventDefault();const p=products.find(x=>x.id===$('#stockProduct').value);if(!p)return alert('Select a factory product');const v={route_id:route.id,product_id:p.id,product_name:p.name,quantity:+$('#qty').value,purchase_rate:+$('#rate').value};const {error}=await sb.from('route_loads').insert(v);if(error)return alert(error.message);$('#modal').classList.add('hidden');await refresh();render()}
@@ -664,11 +664,11 @@ function routeNums(r){const s=summary.find(x=>x.route_id===r.id)||{},cl=routeClo
 function completedRoutesPage(){
   const rows=closedRouteRows;
   const t=rows.reduce((a,r)=>{const n=routeNums(r);a.sales+=n.sales;a.exp+=n.exp;a.profit+=n.profit;a.factory+=n.factory;return a},{sales:0,exp:0,profit:0,factory:0});
-  return '<section class="panel"><div class="toolbar"><div><h2>All Routes</h2><span class="small">Har route par click karo (View Details) to uska poora hisab khul jayega: factory se maal, sale, expenses aur profit.</span></div><span class="tag">'+rows.length+' Routes</span></div>'+
+  return '<section class="panel"><div class="toolbar"><div><h2>All Routes</h2><span class="small">Select View Details on any route to see its full breakdown: factory stock, sales, expenses, and profit.</span></div><span class="tag">'+rows.length+' Routes</span></div>'+
   '<div class="grid"><div class="stat"><small>Total Factory Maal (cost)</small><strong>'+fmt(t.factory)+'</strong></div><div class="stat"><small>Total Sales</small><strong>'+fmt(t.sales)+'</strong></div><div class="stat"><small>Total Expenses</small><strong>'+fmt(t.exp)+'</strong></div><div class="stat"><small>Total Net Profit</small><strong class="'+(t.profit>=0?'positive':'negative')+'">'+fmt(t.profit)+'</strong></div></div>'+
   (rows.length?'<div class="tablewrap"><table><thead><tr><th>Date</th><th>Route</th><th>Status</th><th>Factory Maal</th><th>Sales</th><th>Expenses</th><th>Net Profit</th><th>Details</th></tr></thead><tbody>'+
   rows.map(r=>{const n=routeNums(r);return '<tr><td>'+esc(r.route_date||'—')+'</td><td><strong>'+esc(r.route_name||'Route')+'</strong><div class="small">'+esc(r.salesman||'')+'</div></td><td><span class="tag">'+(r.status==='open'?'OPEN':'CLOSED')+'</span></td><td class="money">'+fmt(n.factory)+'</td><td class="money">'+fmt(n.sales)+'</td><td class="money">'+fmt(n.exp)+'</td><td class="money '+(n.profit>=0?'positive':'negative')+'">'+fmt(n.profit)+'</td><td><button class="btn alt" data-open-closed-route="'+r.id+'">View Details →</button></td></tr>';}).join('')+
-  '</tbody></table></div>':'<div class="empty">Abhi koi route nahi. Route start karoge to yahan nazar aayega.</div>')+'</section>';
+  '</tbody></table></div>':'<div class="empty">No routes yet. Start a route and it will appear here.</div>')+'</section>';
 }
 function completedRouteDetail(id){
  const r=closedRouteRows.find(x=>x.id===id);if(!r)return '<section class="panel"><button class="btn alt" id="backCompletedRoutes">← Back</button><p class="empty">Route not found.</p></section>';
@@ -676,9 +676,9 @@ function completedRouteDetail(id){
  const routeLoads=loads.filter(x=>x.route_id===id),routeSales=sales.filter(x=>x.route_id===id),routeExpenses=expenses.filter(x=>x.route_id===id),returns=historyReturns.filter(x=>x.route_id===id);
  const stock=routeStockRows(id);
  const totalLoaded=stock.reduce((n,x)=>n+x.loaded,0),totalSold=stock.reduce((n,x)=>n+x.sold,0),totalReturned=stock.reduce((n,x)=>n+x.returned,0);
- return '<section class="panel"><div class="toolbar"><div><button class="btn alt" id="backCompletedRoutes">← Back to All Routes</button><h2 style="margin-top:14px">Route Details</h2><div class="small">'+(r.status==='open'?'Route abhi OPEN hai (profit abhi tak ka hisab hai)':'Closed on '+esc(datePk(r.closed_at||r.end_date)))+'</div></div><span class="tag">'+(r.status==='open'?'OPEN':'CLOSED')+'</span></div>'+
+ return '<section class="panel"><div class="toolbar"><div><button class="btn alt" id="backCompletedRoutes">← Back to All Routes</button><h2 style="margin-top:14px">Route Details</h2><div class="small">'+(r.status==='open'?'Route is currently OPEN (profit shown is up to now)':'Closed on '+esc(datePk(r.closed_at||r.end_date)))+'</div></div><span class="tag">'+(r.status==='open'?'OPEN':'CLOSED')+'</span></div>'+
  '<div class="routebox"><strong>'+esc(r.route_name||'Route')+'</strong><span class="small">Route date: '+esc(r.route_date||'—')+' · Salesman: '+esc(r.salesman||'—')+'</span></div>'+
- '<div class="grid"><div class="stat"><small>Factory se liya (cost)</small><strong>'+fmt(routeFactoryCost(id))+'</strong></div><div class="stat"><small>Total Sales</small><strong>'+fmt(s.sales_total??cl.sales_total??0)+'</strong></div><div class="stat"><small>Expenses</small><strong>'+fmt(s.expenses_total??cl.expenses_total??0)+'</strong></div><div class="stat"><small>Cost of Goods</small><strong>'+fmt(s.cost_of_goods??cl.cost_of_goods??0)+'</strong></div><div class="stat"><small>Net Profit</small><strong class="'+(Number(s.net_profit??cl.net_profit??0)>=0?'positive':'negative')+'">'+fmt(s.net_profit??cl.net_profit??0)+'</strong></div></div>'+
+ '<div class="grid"><div class="stat"><small>Factory Stock Cost</small><strong>'+fmt(routeFactoryCost(id))+'</strong></div><div class="stat"><small>Total Sales</small><strong>'+fmt(s.sales_total??cl.sales_total??0)+'</strong></div><div class="stat"><small>Expenses</small><strong>'+fmt(s.expenses_total??cl.expenses_total??0)+'</strong></div><div class="stat"><small>Cost of Goods</small><strong>'+fmt(s.cost_of_goods??cl.cost_of_goods??0)+'</strong></div><div class="stat"><small>Net Profit</small><strong class="'+(Number(s.net_profit??cl.net_profit??0)>=0?'positive':'negative')+'">'+fmt(s.net_profit??cl.net_profit??0)+'</strong></div></div>'+
  '<section class="panel"><h2>Stock Account</h2><div class="grid"><div class="stat"><small>Loaded</small><strong>'+totalLoaded+'</strong></div><div class="stat"><small>Sold</small><strong>'+totalSold+'</strong></div><div class="stat"><small>Returned</small><strong>'+totalReturned+'</strong></div><div class="stat"><small>In Vehicle</small><strong>'+stock.reduce((n,x)=>n+x.remaining,0)+'</strong></div></div>'+
  (stock.length?'<div class="tablewrap"><table><thead><tr><th>Item</th><th>Loaded</th><th>Sold</th><th>Returned</th><th>In Vehicle</th></tr></thead><tbody>'+stock.map(x=>'<tr><td><strong>'+esc(x.p.name)+'</strong></td><td>'+x.loaded+'</td><td>'+x.sold+'</td><td>'+x.returned+'</td><td>'+x.remaining+'</td></tr>').join('')+'</tbody></table></div>':'<p class="small">No stock records.</p>')+'</section>'+
  '<section class="panel"><h2>Factory Stock Entries</h2><div class="tablewrap"><table><thead><tr><th>Product</th><th>Source</th><th>Quantity</th><th>Factory Rate</th><th>Total Cost</th></tr></thead><tbody>'+ (routeLoads.map(x=>'<tr><td>'+esc(x.product_name)+'</td><td>'+((x.source||'factory')==='carry_forward'?'Carried Forward':'Factory')+'</td><td>'+x.quantity+'</td><td>'+fmt(x.purchase_rate)+'</td><td>'+fmt(Number(x.quantity||0)*Number(x.purchase_rate||0))+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">No factory stock entries.</td></tr>')+'</tbody></table></div></section>'+
@@ -877,7 +877,7 @@ closeRoute = async function(){
  let deferredInstall=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const refreshInstall=()=>{install.style.display=(!standalone()&&(deferredInstall||/iPhone|iPad|iPod/i.test(navigator.userAgent)))?'inline-flex':'none'};
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
- install.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}else alert('iPhone par Safari mein Share button dabayein, phir “Add to Home Screen” select karein.');});
+ install.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}else alert('On your iPhone, open Safari's Share menu and select “Add to Home Screen”.');});
  let stack=[{tab:'dashboard',detail:null}];
  const current=()=>stack[stack.length-1]||{tab:'dashboard',detail:null};
  const updateNav=()=>{const t=current().tab;mobileNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===t||(b.dataset.mobileTab==='more'&&t==='more')));back.disabled=stack.length<=1&&t==='dashboard';back.style.opacity=back.disabled?'.55':'1';};
