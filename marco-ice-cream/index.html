@@ -592,7 +592,7 @@ function bindQuickBillPage(){
  const fill=()=>{
   const d=findDealer();
   if(select)select.value=d?d.id:'';
-  if($('#quickDealerInfo'))$('#quickDealerInfo').innerHTML=d?'<strong>'+esc(d.name)+'</strong><span> · '+esc(d.phone||'—')+' · '+esc(d.city||'—')+'</span>':'<span>Enter the dealer's name or a valid mobile number.</span>';
+  if($('#quickDealerInfo'))$('#quickDealerInfo').innerHTML=d?'<strong>'+esc(d.name)+'</strong><span> · '+esc(d.phone||'—')+' · '+esc(d.city||'—')+'</span>':'<span>Enter the dealer\'s name or a valid mobile number.</span>';
  };
  lookup?.addEventListener('input',fill);
  lookup?.addEventListener('change',fill);
@@ -917,7 +917,7 @@ closeRoute = async function(){
  let deferredInstall=null;const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  const refreshInstall=()=>{install.style.display=(!standalone()&&(deferredInstall||/iPhone|iPad|iPod/i.test(navigator.userAgent)))?'inline-flex':'none'};
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;refreshInstall()});addEventListener('appinstalled',()=>{deferredInstall=null;refreshInstall()});
- install.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}else alert('On your iPhone, open Safari's Share menu and select “Add to Home Screen”.');});
+ install.addEventListener('click',async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;refreshInstall();}else alert('On your iPhone, open Safari\'s Share menu and select “Add to Home Screen”.');});
  let stack=[{tab:'dashboard',detail:null}];
  const current=()=>stack[stack.length-1]||{tab:'dashboard',detail:null};
  const updateNav=()=>{const t=current().tab;mobileNav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.mobileTab===t||(b.dataset.mobileTab==='more'&&t==='more')));back.disabled=stack.length<=1&&t==='dashboard';back.style.opacity=back.disabled?'.55':'1';};
