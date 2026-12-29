@@ -369,7 +369,7 @@ function stockPage(){const ordered=products.slice().sort((a,b)=>(a.display_order
  const dealerOpts=dealers.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+' · '+esc(d.phone||'')+'</option>').join('');
  return '<div class="quick-billing-screen"><header class="qb-head"><div><div class="qb-brand">MARCO <span>ICE CREAM</span></div><h1>QUICK BILL / SALES SHEET</h1><p>A simple spreadsheet-style billing sheet — enter quantities and totals calculate automatically.</p></div><div class="qb-head-actions"><span class="qb-route">'+(route?'ROUTE ACTIVE':'ROUTE NOT STARTED')+'</span><button class="btn alt" type="button" id="qbBack">← Back</button></div></header>'+
  (!route?'<div class="notice">Start the Current Route before creating a bill.</div>':'')+
- '<form id="quickBillForm" class="qb-paper"><div class="qb-meta"><div class="field"><label>Dealer Name / Mobile / ID</label><input id="quickDealerLookup" list="quickDealerList" type="text" placeholder="Enter name or mobile number" autocomplete="off" required><datalist id="quickDealerList">'+dealers.map(d=>'<option value="'+esc(d.name)+' · '+esc(d.phone||'')+'"></option><option value="'+esc(d.phone||'')+'"></option><option value="'+esc(d.id)+'"></option>').join('')+'</datalist><select id="quickDealer" required class="hidden"><option value="">Dealer</option>'+dealerOpts+'</select></div><div class="field"><label>Date</label><input value="'+dateNow()+'" readonly></div><div class="field"><label>Salesman</label><input value="Anayat Ali" readonly></div></div>'+
+ '<form id="quickBillForm" class="qb-paper"><div class="qb-meta"><div class="field"><label>Dealer Name / Mobile / ID</label><input id="quickDealerLookup" list="quickDealerList" type="text" placeholder="Enter name or mobile number" autocomplete="off" required><datalist id="quickDealerList">'+dealers.map(d=>'<option value="'+esc(d.name)+' · '+esc(d.phone||'')+'"></option><option value="'+esc(d.phone||'')+'"></option><option value="'+esc(d.id)+'"></option><option value="'+esc(d.dealer_code||'')+'"></option>').join('')+'</datalist><select id="quickDealer" required class="hidden"><option value="">Dealer</option>'+dealerOpts+'</select></div><div class="field"><label>Date</label><input value="'+dateNow()+'" readonly></div><div class="field"><label>Salesman</label><input value="Anayat Ali" readonly></div></div>'+
  '<div id="quickDealerInfo" class="qb-dealer-info">Select a dealer.</div>'+
  '<div class="qb-table-wrap"><table class="qb-table"><thead><tr><th>#</th><th>Item Name</th><th>Stock (Cartons)</th><th>Rate per Carton (PKR)</th><th>Carton Quantity</th><th>Total Amount</th></tr></thead><tbody id="quickBillItems" style="--qb-row-count:'+Math.max(1,Math.ceil(ordered.length/2))+'">'+(rows||'<tr><td colspan="6">No products available.</td></tr>')+'</tbody></table></div>'+
  '<div class="qb-bottom"><div class="qb-payment"><div class="field"><label>Payment Type</label><select id="quickBillPaymentType"><option value="credit">Credit</option><option value="cash">Cash</option><option value="partial">Partial</option></select></div><div class="field"><label>Received Now (PKR)</label><input id="quickBillReceived" type="number" min="0" step="0.01" value="0"></div></div><div class="qb-total"><div><small>Total Cartons</small><strong id="quickBillQtyTotal">0</strong></div><div><small>Grand Total</small><strong id="quickBillTotal">PKR 0</strong></div></div></div>'+
@@ -587,12 +587,12 @@ function bindQuickBillPage(){
  const findDealer=()=>{
   const raw=(lookup?.value||'').trim().toLowerCase();
   if(!raw)return null;
-  return dealers.find(d=>[d.name,d.phone,d.id].some(v=>String(v||'').toLowerCase()===raw)||String(d.name||'').toLowerCase()===raw.split(' · ')[0]||quickDealerPhone(d.phone)===quickDealerPhone(raw));
+  return dealers.find(d=>[d.name,d.phone,d.id,d.dealer_code].some(v=>String(v||'').toLowerCase()===raw)||String(d.name||'').toLowerCase()===raw.split(' · ')[0]||quickDealerPhone(d.phone)===quickDealerPhone(raw));
  };
  const fill=()=>{
   const d=findDealer();
   if(select)select.value=d?d.id:'';
-  if($('#quickDealerInfo'))$('#quickDealerInfo').innerHTML=d?'<strong>'+esc(d.name)+'</strong><span> · '+esc(d.phone||'—')+' · '+esc(d.city||'—')+'</span>':'<span>Enter the dealer\'s name or a valid mobile number.</span>';
+  if($('#quickDealerInfo'))$('#quickDealerInfo').innerHTML=d?'<strong>'+esc(d.dealer_code||'')+' · '+esc(d.name)+'</strong><span> · '+esc(d.phone||'—')+' · '+esc(d.city||'—')+'</span>':'<span>Enter the dealer\'s name or a valid mobile number.</span>';
  };
  lookup?.addEventListener('input',fill);
  lookup?.addEventListener('change',fill);
