@@ -312,6 +312,71 @@ tbody tr:hover td{background:#fbf8ef}
  .qb-table .sheet-amount{font-size:6px!important}
 }
 
+
+/* Reference dashboard appearance: Marco red, white cards, responsive sidebar */
+:root{--bg:#faf7f5;--ink:#292329;--muted:#82777a;--green:#b7192b;--green2:#fff0f1;--gold:#e3b84d;--line:#eee3df;--white:#fff;--red:#b7192b;--shadow:0 7px 22px #5b1b2112}
+html{background:#faf7f5}
+body{background:#faf7f5;color:#292329;font-family:Inter,Arial,system-ui,sans-serif}
+.shell{max-width:none;margin-left:260px;padding:18px 24px}
+.top{background:linear-gradient(110deg,#a80e20 0%,#c51528 70%,#d52a36 100%);border:1px solid #e0b64d;border-bottom:3px solid #e0b64d;border-radius:15px;padding:16px 20px;box-shadow:0 7px 20px #8b17231c}
+.top:after{display:none}
+.logo{border:2px solid #e3b84d;border-radius:13px;background:#fff}
+.brand h1{color:#fff;font-weight:900;letter-spacing:.06em}
+.brand small{color:#ffe7e8}
+.routepill{background:#ffffff18;border:1px solid #ffffff55;color:#fff;border-radius:9px}
+.nav{gap:8px}
+.nav button{background:#fff;color:#34282a;border:1px solid #f0e8e5;border-radius:11px;padding:12px 15px;box-shadow:0 2px 8px #5b1b2108}
+.nav button span{color:#b7192b}
+.nav button:hover{background:#fff5f5;border-color:#e6b6ba}
+.nav button.active{background:linear-gradient(110deg,#ad1023,#d01b2d);color:#fff;border:1px solid #e3b84d;box-shadow:0 4px 12px #a7192e25}
+.nav button.active span{color:#fff}
+.stat,.panel{background:#fff;border:1px solid #eee5e1;border-radius:16px;box-shadow:0 5px 18px #3b1c1c0a}
+.stat{border-top:1px solid #eee5e1}
+.stat:after{background:#fff0f1}
+.stat strong{color:#b7192b}
+.panel h2{color:#34282a;border-bottom:1px solid #f0e8e5}
+.btn{background:#b7192b;color:#fff;border:1px solid #d7a642;border-radius:10px;box-shadow:none}
+.btn:hover{background:#981021}
+.btn.alt{background:#fff;color:#a91426;border:1px solid #eadbd8;box-shadow:none}
+.btn.dark{background:#8e1020;color:#fff}
+.field input,.field select,.field textarea,.search{border:1px solid #e6deda;border-radius:10px;background:#fff;color:#292329}
+.field input:focus,.field select:focus,.field textarea:focus,.search:focus{border-color:#c51c30;box-shadow:0 0 0 3px #c51c3018}
+th{background:#b7192b;color:#fff;border-bottom:2px solid #e3b84d}
+th,td{border-bottom:1px solid #f0e8e5}
+tbody tr:hover td{background:#fff8f8}
+.tag{background:#edf7f0;color:#287047;border-radius:8px}
+.tag.red{background:#fff0f0;color:#ad1426}
+.tag.yellow{background:#fff7e5;color:#85651e}
+.routebox{background:linear-gradient(110deg,#a90f22,#d31c30);border:1px solid #e3b84d;border-bottom:3px solid #e3b84d;border-radius:16px;color:#fff}
+.routebox strong{color:#fff}
+.notice{background:#fff7f2;border:1px solid #f0dfd7;color:#5b3436;border-radius:10px}
+.modalbox{border:1px solid #e3b84d;border-radius:16px}
+.modalhead{background:#b7192b;color:#fff;border-bottom:2px solid #e3b84d}
+.close{color:#fff}
+.foot{color:#92878a;border-top:1px solid #eee5e1}
+.login{background:#fff;border:1px solid #eadbd8;border-radius:18px;box-shadow:0 12px 40px #5b1b2112}
+.login .brand{padding-bottom:16px;border-bottom:2px solid #e3b84d}
+.login h2{color:#a91426}
+@media(min-width:761px){
+ .shell{margin-left:250px;padding:18px 24px}
+ #nav.nav{left:16px;top:16px;bottom:16px;width:218px;padding:16px 11px;background:#fff;border:1px solid #eee5e1;border-radius:15px;box-shadow:0 8px 25px #3b1c1c12}
+ #nav .sidebar-label{color:#a18d8e}
+}
+@media(max-width:760px){
+ .shell{margin:0;padding:10px}
+ .top{position:relative;padding:11px 12px;border-radius:0 0 15px 15px;margin:-10px -10px 12px;background:linear-gradient(110deg,#a80e20,#d21c30);border-bottom:3px solid #e3b84d}
+ .top .actions{width:100%;display:flex;justify-content:flex-start;gap:7px;flex-wrap:wrap}
+ .top .actions #appBackButton{display:none}
+ .top .brand{gap:9px}
+ .top .brand h1{font-size:14px}
+ .top .brand small{font-size:10px}
+ #nav.nav{background:#fff;border-right:2px solid #e3b84d}
+ #nav button.active{background:linear-gradient(110deg,#ad1023,#d01b2d)}
+ .stat,.panel{border-radius:14px}
+ .grid{gap:9px}
+ .routebox{border-radius:15px}
+}
+
 </style></head><body>
 <div id="login" class="login"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small class="muted">Distribution Manager</small></div></div><h2 style="margin-top:24px">Welcome back</h2><p>Sign in to your account.</p><form id="loginForm"><div class="field"><label>Email</label><input id="email" type="email" required autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" required autocomplete="current-password"></div><button class="btn" style="width:100%;margin-top:8px">Login</button><div id="loginMsg" class="small" style="margin-top:12px"></div></form><button type="button" id="forgotPassword" onclick="window.marcoResetPassword(event)" class="btn alt" style="width:100%;margin-top:10px">Forgot Password?</button><form id="resetPasswordForm" class="hidden"><div class="field"><label>New Password</label><input id="newPassword" type="password" minlength="6" autocomplete="new-password" required></div><button class="btn" type="submit" style="width:100%">Update Password</button></form><div class="notice">Ask the administrator to create your account.</div></div>
 <div id="app" class="hidden"><div class="shell"><header class="top"><div class="brand"><div class="logo"><img src="../Marco%20Ice%20Careem%20Logo.png" alt="Marco Ice Cream logo"></div><div><h1>MARCO ICE CREAM</h1><small>Distribution Manager · Frozen Dessert</small></div></div><div class="actions"><span class="routepill">Salesman: Anayat Ali</span><button id="appBackButton" type="button" aria-label="Go back">← Back</button><button id="sidebarToggle" class="btn alt" type="button" aria-label="Open navigation" aria-expanded="false">☰ Menu</button><button id="logout" class="btn alt">Logout</button></div></header><div class="workspace"><nav class="nav" id="nav" aria-label="Main navigation"><div class="sidebar-label">MAIN MENU</div><button data-tab="dashboard" class="active"><span>▦</span> Dashboard</button><button data-tab="dealers"><span>♙</span> Dealers</button><button data-tab="route"><span>➤</span> Current Route</button><button data-tab="stock"><span>▣</span> Factory Stock</button><button data-tab="sales"><span>▤</span> New Bill / Sales</button><button data-tab="expenses"><span>↗</span> Expenses</button><button data-tab="payments"><span>⇄</span> Payments</button><button data-tab="reports"><span>▥</span> Reports</button></nav><main id="content"></main></div><div class="foot">Marco Ice Cream Distribution · Data is securely stored online.</div></div></div>
