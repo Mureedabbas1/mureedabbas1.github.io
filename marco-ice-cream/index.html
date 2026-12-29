@@ -574,9 +574,9 @@ async function saveQuickBill(e){
   const quantity=Number(row.querySelector('[data-quick-qty]')?.value)||0;
   const rate=Number(row.querySelector('[data-quick-rate]')?.value);
   if(quantity<=0)continue;
-  if(!Number.isFinite(rate)||rate<=0)return alert(p.name+' ka valid sale rate enter karein.');
+  if(!Number.isFinite(rate)||rate<=0)return alert('Enter a valid sale rate for '+p.name+'.');
   const available=quickBillStock(p);
-  if(quantity>available)return alert(p.name+' ki quantity zyada hai. Vehicle stock: '+available+', requested: '+quantity+'.');
+  if(quantity>available)return alert('Quantity for '+p.name+' exceeds the available vehicle stock. Available: '+available+', requested: '+quantity+'.');
   items.push({product_id:p.id,product_name:p.name,quantity,purchase_rate:Number(p.factory_rate||0),sale_rate:rate});
  }
  if(!items.length)return alert('Enter a quantity for at least one item.');
