@@ -358,4 +358,5 @@ saveBill=async function(e){
 
 /* If the original login boot completed before this extension loaded, refresh once with the extended data model. */
 if(currentUser)refresh().then(()=>render());
+window.routeStockRows=routeStockRows; /* used by index.html (route history, close route) */
 })();
